@@ -3,8 +3,8 @@
 /**
  * Twitter/X Bookmarks to Obsidian Exporter
  *
- * Exports your Twitter bookmarks to Obsidian-compatible markdown files
- * with downloaded media using gallery-dl.
+ * Exports your Twitter bookmarks to Obsidian-compatible markdown files only
+ * (no media downloads). Use download-media.js to fetch media and update files.
  *
  * Setup:
  *   1. Make sure you're logged into X/Twitter in Chrome
@@ -194,7 +194,7 @@ function formatDate(dateStr) {
 }
 
 /**
- * Create markdown file for a single tweet
+ * Create markdown file for a single tweet (frontmatter + body + footer only)
  */
 async function createMarkdownFile(tweet, outputDir) {
   try {
@@ -249,7 +249,7 @@ async function createMarkdownFile(tweet, outputDir) {
       frontmatter.hashtags = hashtags;
     }
 
-    // Build markdown content
+    // Build markdown content (no headings, no media section)
     let mdContent = '---\n';
     for (const [key, value] of Object.entries(frontmatter)) {
       if (Array.isArray(value)) {
@@ -263,42 +263,8 @@ async function createMarkdownFile(tweet, outputDir) {
     }
     mdContent += '---\n\n';
 
-    // Add author info
-    mdContent += `# Tweet by @${authorUsername}\n\n`;
-    mdContent += `**${authorDisplayName}** ([@${authorUsername}](${url}))\n\n`;
-
-    // Add content
+    // Add content (tweet text)
     mdContent += `${content}\n\n`;
-
-    // Check for media
-    const hasMedia = (tweet.images && tweet.images.length > 0) ||
-                     (tweet.videos && tweet.videos.length > 0);
-
-    if (hasMedia) {
-      mdContent += '## Media\n\n';
-
-      // Handle images
-      if (tweet.images && tweet.images.length > 0) {
-        for (const img of tweet.images) {
-          const imgUrl = typeof img === 'string' ? img : img.url;
-          if (imgUrl) {
-            const imgFilename = path.basename(imgUrl.split('?')[0]);
-            mdContent += `![Image](media/${imgFilename})\n\n`;
-          }
-        }
-      }
-
-      // Handle videos
-      if (tweet.videos && tweet.videos.length > 0) {
-        for (const vid of tweet.videos) {
-          const vidUrl = typeof vid === 'string' ? vid : vid.url;
-          if (vidUrl) {
-            const vidFilename = path.basename(vidUrl.split('?')[0]);
-            mdContent += `[Video](media/${vidFilename})\n\n`;
-          }
-        }
-      }
-    }
 
     // Add footer
     mdContent += '---\n\n';
@@ -307,7 +273,7 @@ async function createMarkdownFile(tweet, outputDir) {
     // Write markdown file
     await fs.writeFile(filepath, mdContent, 'utf-8');
 
-    return { filepath, hasMedia, tweetDir, tweetId, url };
+    return { filepath, tweetId, url };
   } catch (error) {
     console.error(`   ❌ Error creating markdown for tweet ${tweet.tweet_id || 'unknown'}:`, error.message);
     return null;
@@ -315,28 +281,8 @@ async function createMarkdownFile(tweet, outputDir) {
 }
 
 /**
- * Download media files for a tweet using gallery-dl
+ * (Removed) Media download handled by download-media.js
  */
-async function downloadMedia(tweetDir, tweetId, tweetUrl) {
-  const mediaDir = path.join(tweetDir, 'media');
-  await fs.mkdir(mediaDir, { recursive: true });
-
-  try {
-    const result = await execCommandWithProgress('gallery-dl', [
-      '--cookies-from-browser', config.browser,
-      '--destination', mediaDir,
-      '-q',  // Quiet mode
-      tweetUrl
-    ]);
-
-    if (result.code === 0) {
-      return true;
-    }
-    return false;
-  } catch (error) {
-    return false;
-  }
-}
 
 /**
  * Main export function
@@ -358,9 +304,8 @@ async function exportBookmarks() {
   }
 
   // Process each bookmark
-  console.log('📝 Creating markdown files and downloading media...\n');
+  console.log('📝 Creating markdown files...\n');
   let successCount = 0;
-  let mediaCount = 0;
 
   for (let i = 0; i < bookmarks.length; i++) {
     const tweet = bookmarks[i];
@@ -376,17 +321,7 @@ async function exportBookmarks() {
         const relativePath = path.relative(process.cwd(), result.filepath);
         console.log(`${progress} ✅ Created: ${relativePath}`);
 
-        // Download media if exists
-        if (result.hasMedia) {
-          console.log(`${progress}    📥 Downloading media...`);
-          const mediaSuccess = await downloadMedia(result.tweetDir, result.tweetId, result.url);
-          if (mediaSuccess) {
-            mediaCount++;
-            console.log(`${progress}    ✅ Media downloaded`);
-          } else {
-            console.log(`${progress}    ⚠️  Media download had issues`);
-          }
-        }
+        // Media downloads are intentionally not performed in export phase
       } else {
         console.log(`${progress} ❌ Failed to create file`);
       }

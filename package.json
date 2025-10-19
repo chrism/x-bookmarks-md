@@ -5,10 +5,10 @@
   "main": "export-bookmarks.js",
   "type": "module",
   "scripts": {
-    "flatten": "node flatten-bookmarks.js",
     "bookmarks": "node export-bookmarks.js",
     "download": "node download-media.js",
-    "migrate": "node migrate-markdown-format.js"
+    "migrate": "node migrate-markdown-format.js",
+    "update": "node update-bookmarks.js"
   },
   "keywords": ["twitter", "x", "bookmarks", "obsidian", "markdown"],
   "author": "",

@@ -95,7 +95,6 @@ npm run update -- --browser firefox --output-dir ~/Documents/MyVault/TwitterBook
 npm run bookmarks   # export markdown (no media)
 npm run download    # download media for existing markdown files
 npm run update      # create only new markdown files and download their media
-npm run flatten     # one-off: move nested markdown into flat x-bookmarks/
 ```
 
 ## Output Format
