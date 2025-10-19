@@ -1,0 +1,19 @@
+{
+  "name": "x-bookmarks-to-obsidian",
+  "version": "1.0.0",
+  "description": "Export X/Twitter bookmarks to Obsidian markdown files with media",
+  "main": "export-bookmarks.js",
+  "type": "module",
+  "scripts": {
+    "flatten": "node flatten-bookmarks.js",
+    "bookmarks": "node export-bookmarks.js",
+    "download": "node download-media.js",
+    "migrate": "node migrate-markdown-format.js"
+  },
+  "keywords": ["twitter", "x", "bookmarks", "obsidian", "markdown"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  }
+}

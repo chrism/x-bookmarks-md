@@ -1,0 +1,21 @@
+# Output directory
+x-bookmarks
+
+# Environment variables (contains passwords)
+.env
+
+# Node modules (if you add dependencies later)
+node_modules/
+
+# macOS
+.DS_Store
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
