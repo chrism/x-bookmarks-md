@@ -1,7 +1,7 @@
 {
-  "name": "x-bookmarks-to-obsidian",
+  "name": "x-bookmarks-to-md",
   "version": "1.0.0",
-  "description": "Export X/Twitter bookmarks to Obsidian markdown files with media",
+  "description": "Export X/Twitter bookmarks to markdown files with included media",
   "main": "export-bookmarks.js",
   "type": "module",
   "scripts": {
